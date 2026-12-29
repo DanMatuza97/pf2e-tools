@@ -216,9 +216,9 @@ footer{color:var(--faint);font-size:13px;text-align:center;padding:26px 10px 6px
 .acc-head .lvl{margin-left:auto}
 .acc-head .chev{margin-left:auto;color:var(--gold2);transition:transform .2s;flex:0 0 auto;font-size:15px}
 .acc-head .lvl + .chev{margin-left:0}
-.acc.open .chev{transform:rotate(180deg)}
+.acc.open > .acc-head .chev{transform:rotate(180deg)}
 .acc-body{display:none;padding:4px 16px 14px;border-top:1px solid var(--line);font-size:15.5px;line-height:1.55}
-.acc.open .acc-body{display:block}
+.acc.open > .acc-body{display:block}
 .acc-body .fld{margin:6px 0}
 .acc-body h4{font-size:17px;margin:14px 0 4px}
 .acc-foot{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px;border-top:1px solid var(--line);padding-top:12px}
@@ -389,6 +389,20 @@ pt:{tagline:"Referência rápida de regras — Pathfinder 2ª edição · feito 
  openFull:"Abrir ficha completa",backLbl:"Voltar",closeLbl:"Fechar",
  secFeatures:"Características da classe por nível",secClassActions:"Ações da classe",
  secDomains:"Domínios",secFocusSpells:"Magias de foco da classe",secIkons:"Ícones (ikons)",
+ secDivineSpark:"Centelha divina (divine spark)",
+ sparkIntro:"Você escolhe três ícones (ikons) no nível 1. A centelha divina fica em um ícone por vez: enquanto está nele, você ganha o efeito de imanência (passivo) daquele ícone; ao Desencadear Transcendência (Spark Transcendence), você usa o poder ativo do ícone e a centelha sai dele. Mudar Imanência (Shift Immanence) coloca a centelha em outro ícone — ou de volta na sua alma. Expanda cada parte para ver o texto completo.",
+ secBaseIkons:"Ícones base — escolha três no nível 1",
+ ikonsIntro:"Cada ícone tem um uso (arma, item vestido ou parte do corpo), um efeito de imanência enquanto a centelha está nele e um poder de transcendência. Expanda um ícone para ver os dois efeitos; o poder de transcendência aparece logo abaixo do texto, também expansível.",
+ secTranscendence:"Poderes de transcendência",secTranscPower:"Poder de transcendência",
+ transcIntro:"Todos os poderes de transcendência: os dos ícones base e os concedidos por talentos de ícone. Usar um deles expulsa a centelha do ícone até você usar Mudar Imanência de novo.",
+ secIkonFeats:"Talentos de ícone (poderes imbuídos)",
+ ikonFeatsIntro:"Talentos que imbuem um ícone com uma imanência ou transcendência adicional (ou outro poder ligado ao ícone). Expanda um talento para ver o texto; quando ele concede um poder de transcendência, o poder aparece logo abaixo, também expansível.",
+ grantedBy:"Concedido por",cantripOf:"Truque de",
+ secEidolonActions:"Ações de eidolon",
+ eidolonIntro:"Ações que o eidolon pode usar, concedidas pelo tipo de eidolon ou por talentos de evolução. Expanda cada uma para ver o texto completo.",
+ secImpulsesOther:"Outros impulsos (sem elemento)",
+ secBoons:"Bênçãos da divindade",secDeityCurses:"Maldições da divindade",
+ runesmithGap:"Lacuna conhecida: a lista de runas do Runista não veio na fonte estruturada aberta — as características, os talentos e as ações da classe estão aqui, mas as runas em si ainda não. Confira a lista de runas no Archives of Nethys pelo link no fim desta ficha.",
  secImpulses:"Impulsos por elemento",secTactics:"Táticas",secStances:"Posturas",
  secHeritages:"Heranças",secAncFeatures:"Características da ancestralidade",
  domInitial:"Magia de domínio inicial",domAdvanced:"Magia de domínio avançada",
@@ -408,7 +422,7 @@ pt:{tagline:"Referência rápida de regras — Pathfinder 2ª edição · feito 
  aon:"Ver no Archives of Nethys ↗",
  covTitle:"O que tem na base",
  covText:function(total,date){return "São "+total.toLocaleString("pt-BR")+" entradas reais geradas em "+date+" a partir dos compêndios abertos do sistema PF2e do Foundry VTT — magias (incl. truques, foco e rituais), talentos (incl. arquétipos), itens, criaturas de todos os bestiários e aventuras, ações, condições, ancestralidades, heranças, antecedentes, classes, características, divindades e perigos. Cada entrada mostra livro de origem, raridade, traços e se é Remaster (ORC) ou legado (OGL)."},
- covNote:"Fora da base, de propósito: efeitos mecânicos internos do Foundry, macros, tabelas aleatórias, fichas de personagens prontos (icônicos/pré-gerados), capítulos de regras em formato de diário e todo o conteúdo de narrativa/lore de Golarion — aqui entram só regras, mecânicas e campos de ficha. Em português: interface, categorias, traços, fontes e campos usam os termos oficiais dos livros brasileiros quando existem (ranque, Neutralização, Contramágica, Dissipar Magia, Evitar Detecção, Procurar/Buscar, Subsistir…). Nome oficial PT-BR aparece em destaque, com o original em miniatura abaixo; nome da comunidade ou gerado por IA aparece menor, abaixo do nome original, sempre com o texto em laranja indicando a origem. Nomes próprios de divindades, NPCs e ancestralidades ficam no original, sem nome meio traduzido. Lacunas conhecidas: a lista de runas do Runista não veio na fonte estruturada aberta (as características e talentos da classe estão aqui, as runas em si não); algumas magias de foco de domínio legadas, substituídas no Remaster, continuam buscáveis em Magias mas fora da seção de Domínios do Clérigo, que mostra as magias atuais de cada domínio.",
+ covNote:"Fora da base, de propósito: efeitos mecânicos internos do Foundry, macros, tabelas aleatórias, fichas de personagens prontos (icônicos/pré-gerados), capítulos de regras em formato de diário e todo o conteúdo de narrativa/lore de Golarion — aqui entram só regras, mecânicas e campos de ficha. Em português: interface, categorias, traços, fontes e campos usam os termos oficiais dos livros brasileiros quando existem (ranque, Neutralização, Contramágica, Dissipar Magia, Evitar Detecção, Procurar/Buscar, Subsistir…). Nome oficial PT-BR aparece em destaque, com o original em miniatura abaixo; nome da comunidade ou gerado por IA aparece menor, abaixo do nome original, sempre com o texto em laranja indicando a origem. Nomes próprios de divindades, NPCs e ancestralidades ficam no original, sem nome meio traduzido. Nas fichas de classe, as listas de opções próprias aparecem em seções expansíveis: centelha divina, ícones base, poderes de transcendência e talentos de ícone do Exemplar; truques psi do Psíquico, composições do Bardo, truques de bruxaria da Bruxa, truques de servo do Necromante e de vínculo do Invocador; ações de eidolon; impulsos do Cineticista (inclusive os sem elemento); e, nas fichas de divindade, bênçãos e maldições. Lacunas conhecidas: a lista de runas do Runista não veio na fonte estruturada aberta (as características e talentos da classe estão aqui, as runas em si não); algumas magias de foco de domínio legadas, substituídas no Remaster, continuam buscáveis em Magias mas fora da seção de Domínios do Clérigo, que mostra as magias atuais de cada domínio; modificações do Inventor, benefícios de implemento do Taumaturgo e variantes de campo do Alquimista estão nas características por nível, sem agrupamento próprio; fórmulas alquímicas ficam em Itens, sem seção na ficha do Alquimista.",
  glossTitle:"Termos que você vai ver por aqui",
  glossSub:"A interface usa os termos oficiais em português brasileiro dos livros (Livro do Jogador, Livro do Mestre, Livro dos Monstros, Arquivo Oculto, Fúria dos Elementos…). Nome oficial PT-BR aparece em destaque, com o original em miniatura abaixo; nome da comunidade ou tradução gerada por IA/referência aparece menor, abaixo do nome original — e o texto em laranja em cada cartão e ficha diz qual é o caso: oficial, comunidade, IA/referência ou só inglês. O mesmo vale para o texto: o texto em laranja da ficha declara se o texto completo está em português pela comunidade, gerado por IA (com glossário dos termos oficiais: ranque, teste de resistência, jogada de ataque, dano de fogo, desprevenido…).",
  gloss:[["Ranque","O “nível” de uma magia (rank). Truques têm ranque variável e não gastam espaço."],
@@ -455,6 +469,20 @@ en:{tagline:"Quick rules reference — Pathfinder Second Edition · built with A
  openFull:"Open full entry",backLbl:"Back",closeLbl:"Close",
  secFeatures:"Class features by level",secClassActions:"Class actions",
  secDomains:"Domains",secFocusSpells:"Class focus spells",secIkons:"Ikons",
+ secDivineSpark:"Divine spark",
+ sparkIntro:"You choose three ikons at 1st level. Your divine spark empowers one ikon at a time: while it dwells there, you gain that ikon's immanence (passive) effect; when you Spark Transcendence, you use the ikon's active power and the spark leaves it. Shift Immanence moves the spark into another ikon — or back into your soul. Expand each part for the full text.",
+ secBaseIkons:"Base ikons — choose three at 1st level",
+ ikonsIntro:"Each ikon has a usage (weapon, worn item, or part of your body), an immanence effect while your spark is in it, and a transcendence power. Expand an ikon to see both effects; its transcendence power appears right below the text, also expandable.",
+ secTranscendence:"Transcendence powers",secTranscPower:"Transcendence power",
+ transcIntro:"Every transcendence power: those of the base ikons and those granted by ikon feats. Using one casts your spark out of the ikon until you Shift Immanence again.",
+ secIkonFeats:"Ikon feats (imbued powers)",
+ ikonFeatsIntro:"Feats that imbue an ikon with an additional immanence or transcendence (or another ikon-linked power). Expand a feat for its text; when it grants a transcendence power, that power appears right below, also expandable.",
+ grantedBy:"Granted by",cantripOf:"Cantrip of",
+ secEidolonActions:"Eidolon actions",
+ eidolonIntro:"Actions the eidolon can use, granted by its eidolon type or by evolution feats. Expand each one for the full text.",
+ secImpulsesOther:"Other impulses (no element)",
+ secBoons:"Deity boons",secDeityCurses:"Deity curses",
+ runesmithGap:"Known gap: the Runesmith rune list is not in the open structured source — the class features, feats, and actions are here, but the runes themselves are not yet. Check the rune list on the Archives of Nethys via the link at the end of this entry.",
  secImpulses:"Impulses by element",secTactics:"Tactics",secStances:"Stances",
  secHeritages:"Heritages",secAncFeatures:"Ancestry features",
  domInitial:"Initial domain spell",domAdvanced:"Advanced domain spell",
@@ -474,7 +502,7 @@ en:{tagline:"Quick rules reference — Pathfinder Second Edition · built with A
  aon:"View on Archives of Nethys ↗",
  covTitle:"What is in the database",
  covText:function(total,date){return total.toLocaleString("en-US")+" real entries generated on "+date+" from the open Foundry PF2e system compendiums — spells (including cantrips, focus spells, and rituals), feats (including archetypes), items, creatures from every bestiary and adventure, actions, conditions, ancestries, heritages, backgrounds, classes, features, deities, and hazards. Every entry shows its source book, rarity, traits, and whether it is Remaster (ORC) or legacy (OGL)."},
- covNote:"Deliberately left out: Foundry-internal mechanical effects, macros, rollable tables, pregenerated character sheets, journal-format rules chapters, and all Golarion narrative/lore content — only rules, mechanics, and stat-block fields are included. In Portuguese: interface, categories, traits, sources, and fields use the official Brazilian book terms where they exist (ranque, Neutralização, Contramágica, Dissipar Magia, Evitar Detecção, Procurar/Buscar, Subsistir…). An official PT-BR name appears highlighted, with the original in miniature below; a community or AI-generated name appears smaller, below the original name, always with orange text stating its origin. Proper names of deities, NPCs, and ancestries stay in the original, with no half-translated names. Known gaps: the Runesmith rune list is not in the open structured source (the class features and feats are here, the runes themselves are not); a few legacy domain focus spells replaced in the Remaster remain searchable under Spells but sit outside the Cleric Domains section, which shows each domain's current spells.",
+ covNote:"Deliberately left out: Foundry-internal mechanical effects, macros, rollable tables, pregenerated character sheets, journal-format rules chapters, and all Golarion narrative/lore content — only rules, mechanics, and stat-block fields are included. In Portuguese: interface, categories, traits, sources, and fields use the official Brazilian book terms where they exist (ranque, Neutralização, Contramágica, Dissipar Magia, Evitar Detecção, Procurar/Buscar, Subsistir…). An official PT-BR name appears highlighted, with the original in miniature below; a community or AI-generated name appears smaller, below the original name, always with orange text stating its origin. Proper names of deities, NPCs, and ancestries stay in the original, with no half-translated names. Class entries carry their own option lists as expandable sections: the Exemplar's divine spark, base ikons, transcendence powers, and ikon feats; Psychic psi cantrips, Bard compositions, Witch hex cantrips, Necromancer thrall cantrips, and Summoner link cantrips; eidolon actions; Kineticist impulses (including those with no element); and, on deity entries, boons and curses. Known gaps: the Runesmith rune list is not in the open structured source (the class features and feats are here, the runes themselves are not); a few legacy domain focus spells replaced in the Remaster remain searchable under Spells but sit outside the Cleric Domains section, which shows each domain's current spells; Inventor modifications, Thaumaturge implement benefits, and Alchemist field variants sit in the features-by-level list without their own grouping; alchemical formulas live under Items, with no section on the Alchemist entry.",
  glossTitle:"Terms you will see here",
  glossSub:"The interface uses the official Brazilian Portuguese terms from the books. An official PT-BR name appears highlighted with the original in miniature below; a community or AI-generated name appears smaller, below the original — and the orange text on every card and entry says which case it is: official, community, AI/reference, or English only. The same goes for the text: the orange text on the entry states whether the full text is in Portuguese from the community, AI-generated (with an official-terms glossary).",
  gloss:[["Rank (ranque)","A spell's level. Cantrips have a variable rank and cost no slot."],
@@ -650,7 +678,7 @@ function renderList(){
     c.addEventListener("click",function(){ selectEntry(parseInt(c.getAttribute("data-i"),10), true); });
   });
 }
-var ASSET_VERSION = "20261229-runista";
+var ASSET_VERSION = "20261229-exemplar";
 function fetchGz(url){
   return fetch(url + "?v=" + ASSET_VERSION).then(function(r){
     if(!r.ok) throw new Error(url+" "+r.status);
@@ -948,7 +976,7 @@ function showPop(i){
   loadShard(i).then(function(shard){
     if(popStack[popStack.length-1]!==i) return;
     var body = $("popBody"); if(!body) return;
-    body.innerHTML = sanitizeHtml(renderEntryBody(i, shard));
+    body.innerHTML = sanitizeHtml(renderEntryBody(i, shard)) + relatedHtml(i);
     enhanceDetail(body, i);
     positionPop();
   }).catch(function(){
@@ -1039,6 +1067,110 @@ function sortByName(idxs){
     return eName(ENTRIES[a]).localeCompare(eName(ENTRIES[b]), state.lang==="pt"?"pt-BR":"en");
   });
 }
+
+/* Exemplar: cada ícone base e cada talento de ícone que concede poder de
+   transcendência, mapeados pelo nome citado no próprio texto da entrada
+   (a ação Coiling Serpents não traz o traço transcendence na fonte, por
+   isso a lista de poderes vem deste mapa, não só do traço). */
+var IKON_TRANSCENDENCE = {
+ "Bands of Imprisonment":"Break Free","Barrow's Edge":"Drink of my Foes",
+ "Eye-Catching Spot":"Captivating Charm","Fetching Bangles":"Embrace of Destiny",
+ "Gaze Sharp as Steel":"A Moment Unending","Gleaming Blade":"Flowing Spirit Strike",
+ "Hands of the Wildling":"Feral Swing","Horn of Plenty":"Feed the Masses",
+ "Mirrored Aegis":"Raise the Walls","Mortal Harvest":"Reap the Field",
+ "Noble Branch":"Strike, Breathe, Rend","Pelt of the Beast":"Survive the Wilds",
+ "Scar of the Survivor":"No Scar but This","Shadow Sheath":"Liar's Hidden Blade",
+ "Skin Hard as Horn":"Crash Against Me","Skybearer's Belt":"Bear Allies' Burdens",
+ "Starshot":"Giant-Felling Comet","Thousand-League Sandals":"Marathon Dash",
+ "Titan's Breaker":"Fracture Mountains","Unfailing Bow":"Arrow Splits Arrow",
+ "Victor's Wreath":"One Moment till Glory",
+ "Binding Serpents Celestial Arrow":"Coiling Serpents",
+ "Branched Tree of Pain":"Plant Thirty Barbs","Breath of Vital Ash":"Mark the Center",
+ "Compliant Gold":"Topple the Pillar of Heaven","Crown of Rule":"Heavy is the Crown",
+ "Destined Victory":"Only You and I","Eternity-Incinerating Blaze":"Burn out of Time",
+ "Follow the Threads of Fate":"Unravel the Future","Gift of the Immortal Herb":"Shed the Mortal Skin",
+ "Infinite Blades Celestial Arrow":"Heaven Rains an Ending",
+ "Journey of the Sky Chariot":"Race the Skies","Mark of the Sage":"A Challenge for Heroes",
+ "Mated Birds in Paired Flight":"Rejoin in Flight","Motionless Cutter":"Sever Four Dragonfly Wings",
+ "Riddle The Sphinx":"Tangle in Riddle",
+ "Seven-Colored Cosmic Bridge":"Fleeting Arc through Heaven and Earth",
+ "Shield of Stone":"Brandish the Gorgon's Gaze","Shroud of Ghosts":"Skirt the Underworld",
+ "Steel on Steel":"Ringing Challenge","Sunwrecker":"Break the Sun's Legs",
+ "Through the Needle's Eye":"Blinding of the Needle","Warped by Rage":"Spasm of the Berserker"
+};
+var TRANSC_GRANTER = {};
+Object.keys(IKON_TRANSCENDENCE).forEach(function(k){ TRANSC_GRANTER[IKON_TRANSCENDENCE[k]] = k; });
+function entryByNameCat(name, cat){
+  for(var i=0;i<ENTRIES.length;i++)
+    if(ENTRIES[i][1]===name && eCat(ENTRIES[i])===cat) return i;
+  return -1;
+}
+function baseIkonIdxs(){
+  var out = [];
+  ENTRIES.forEach(function(x, xi){
+    if(eCat(x)==="features" && (x[6]||"").split(",").indexOf("ikon")>=0) out.push(xi);
+  });
+  return out;
+}
+function ikonFeatIdxs(){
+  var out = [];
+  ENTRIES.forEach(function(x, xi){
+    if(eCat(x)==="feats" && (x[6]||"").split(",").indexOf("ikon")>=0) out.push(xi);
+  });
+  return out;
+}
+function transcendenceIdxs(){
+  var seen = {}, out = [];
+  Object.keys(IKON_TRANSCENDENCE).forEach(function(k){
+    var i = entryByNameCat(IKON_TRANSCENDENCE[k], "actions");
+    if(i>=0 && !seen[i]){ seen[i] = 1; out.push(i); }
+  });
+  ENTRIES.forEach(function(x, xi){
+    if(eCat(x)==="actions" && (x[6]||"").split(",").indexOf("transcendence")>=0 && !seen[xi]){
+      seen[xi] = 1; out.push(xi);
+    }
+  });
+  return out;
+}
+/* Poder de transcendência dentro da ficha do ícone/talento que o concede;
+   e, na ficha do poder, quem o concede. */
+function relatedHtml(i){
+  var e = ENTRIES[i], L = t(), html = "";
+  var transName = IKON_TRANSCENDENCE[e[1]];
+  if(transName && (eCat(e)==="features" || eCat(e)==="feats")){
+    var ti = entryByNameCat(transName, "actions");
+    if(ti>=0) html += '<h4>'+esc(L.secTranscPower)+'</h4>' + accHtml(ti);
+  }
+  var granter = TRANSC_GRANTER[e[1]];
+  if(granter && eCat(e)==="actions"){
+    var gi = entryByNameCat(granter, "features");
+    if(gi<0) gi = entryByNameCat(granter, "feats");
+    if(gi>=0) html += '<p class="fld"><b>'+esc(L.grantedBy)+'</b> ' + xlinkHtml(gi)
+      + (eAlt(ENTRIES[gi]) ? ' <span class="acc-alt">'+esc(eAlt(ENTRIES[gi]))+'</span>' : "") + '</p>';
+  }
+  return html;
+}
+function ikonSectionsHtml(){
+  var L = t(), base = baseIkonIdxs(), trans = transcendenceIdxs(), feats = ikonFeatIdxs();
+  return '<h4>'+esc(L.secBaseIkons)+" ("+base.length+")</h4>"
+    + '<p class="hint">'+esc(L.ikonsIntro)+'</p>'
+    + sortByName(base).map(accHtml).join("")
+    + '<h4>'+esc(L.secTranscendence)+" ("+trans.length+")</h4>"
+    + '<p class="hint">'+esc(L.transcIntro)+'</p>'
+    + sortByName(trans).map(accHtml).join("")
+    + '<h4>'+esc(L.secIkonFeats)+" ("+feats.length+")</h4>"
+    + '<p class="hint">'+esc(L.ikonFeatsIntro)+'</p>'
+    + sortByLevelName(feats).map(accHtml).join("");
+}
+/* Truques próprios de cada classe (não são magias de foco, por isso
+   ficavam fora da ficha da classe): rótulo PT/EN por classe. */
+var CLASS_CANTRIP_LABELS = {
+  bard:["Composições (truques)","Composition cantrips"],
+  witch:["Truques de bruxaria (hexes)","Hex cantrips"],
+  psychic:["Truques psi","Psi cantrips"],
+  necromancer:["Truques de servo","Thrall cantrips"],
+  summoner:["Truques de vínculo","Link cantrips"]
+};
 /* ---------- domínios divinos (Clérigo, Campeão, divindades, magias) ---------- */
 var DOMAIN_OLD = {delirium:"disorientation", void:"nothingness", wyrmkin:"dragon"};
 var SPELL_BY_NAME = {}, DEITY_BY_NAME = {}, DOMAIN_PRIMARY = {}, DOMAIN_SPELL_OF = {};
@@ -1121,6 +1253,18 @@ function extraSections(i){
       if(eCat(x)==="actions" && ("|"+fk+"|").indexOf("|class:"+slug+"|")>=0) actions.push(xi);
     });
     var used = {};
+    if(slug==="runesmith")
+      html += '<p class="hint">'+esc(L.runesmithGap)+'</p>';
+    if(slug==="exemplar"){
+      var spark = feats.filter(function(xi){ return ENTRIES[xi][1]==="Divine Spark and Ikons"; });
+      spark.forEach(function(xi){ used[xi] = 1; });
+      var shift = actions.filter(function(xi){ return ENTRIES[xi][1]==="Shift Immanence"; });
+      actions = actions.filter(function(xi){ return shift.indexOf(xi)<0; });
+      html += '<h4>'+esc(L.secDivineSpark)+'</h4>'
+        + '<p class="hint">'+esc(L.sparkIntro)+'</p>'
+        + spark.map(accHtml).join("") + shift.map(accHtml).join("")
+        + ikonSectionsHtml();
+    }
     (SUBCLASS[slug] || []).forEach(function(g){
       var spec = g[2], re = spec.re ? new RegExp(spec.re) : null;
       var members = feats.filter(function(xi){
@@ -1133,13 +1277,6 @@ function extraSections(i){
     });
     if(slug==="cleric") html += domainsSectionHtml(L.domIntroCleric, null);
     if(slug==="champion") html += domainsSectionHtml(L.domIntroChampion, null);
-    if(slug==="exemplar"){
-      var ikons = [];
-      ENTRIES.forEach(function(x, xi){
-        if(eCat(x)==="feats" && (x[6]||"").split(",").indexOf("ikon")>=0) ikons.push(xi);
-      });
-      html += accGroupHtml(L.secIkons+" ("+ikons.length+")", sortByLevelName(ikons));
-    }
     if(slug==="kineticist"){
       var ELEMENTS = [["air","Ar","Air"],["earth","Terra","Earth"],["fire","Fogo","Fire"],
                       ["metal","Metal","Metal"],["water","Água","Water"],["wood","Madeira","Wood"]];
@@ -1153,6 +1290,15 @@ function extraSections(i){
         html += '<p class="lvlhead">'+esc(state.lang==="pt"?el[1]:el[2])+" ("+imps.length+")</p>"
           + sortByLevelName(imps).map(accHtml).join("");
       });
+      var otherImps = [];
+      ENTRIES.forEach(function(x, xi){
+        var tr = (x[6]||"").split(",");
+        if(eCat(x)==="feats" && tr.indexOf("impulse")>=0
+           && !ELEMENTS.some(function(el){ return tr.indexOf(el[0])>=0; })) otherImps.push(xi);
+      });
+      if(otherImps.length)
+        html += '<p class="lvlhead">'+esc(L.secImpulsesOther)+" ("+otherImps.length+")</p>"
+          + sortByLevelName(otherImps).map(accHtml).join("");
     }
     if(slug==="monk"){
       var stances = [];
@@ -1161,6 +1307,28 @@ function extraSections(i){
         if(eCat(x)==="feats" && tr.indexOf("stance")>=0 && tr.indexOf("monk")>=0) stances.push(xi);
       });
       html += accGroupHtml(L.secStances+" ("+stances.length+")", sortByLevelName(stances));
+    }
+    if(slug==="summoner"){
+      var eidolonActs = [];
+      ENTRIES.forEach(function(x, xi){
+        if(eCat(x)==="actions" && (x[6]||"").split(",").indexOf("eidolon")>=0) eidolonActs.push(xi);
+      });
+      if(eidolonActs.length)
+        html += '<h4>'+esc(L.secEidolonActions)+" ("+eidolonActs.length+")</h4>"
+          + '<p class="hint">'+esc(L.eidolonIntro)+'</p>'
+          + sortByName(eidolonActs).map(accHtml).join("");
+    }
+    var classCantrips = [];
+    ENTRIES.forEach(function(x, xi){
+      var tr = (x[6]||"").split(",");
+      if(eCat(x)==="spells" && tr.indexOf(slug)>=0 && tr.indexOf("cantrip")>=0
+         && tr.indexOf("focus")<0) classCantrips.push(xi);
+    });
+    if(classCantrips.length){
+      var cl = CLASS_CANTRIP_LABELS[slug];
+      var clTitle = cl ? (state.lang==="pt" ? cl[0] : cl[1])
+                       : (state.lang==="pt" ? "Truques da classe" : "Class cantrips");
+      html += accGroupHtml(clTitle+" ("+classCantrips.length+")", sortByLevelName(classCantrips));
     }
     if(slug!=="cleric"){
       var focus = [];
@@ -1193,6 +1361,14 @@ function extraSections(i){
     });
     var only = mine.map(function(s){ return [s, !!altSlugs[s]]; });
     if(only.length) html += domainsSectionHtml(L.domIntroDeity, only);
+    var boons = [], deityCurses = [];
+    ENTRIES.forEach(function(x, xi){
+      if(x[1].indexOf(e[1]+" - ")!==0) return;
+      if(x[13]==="Deity boon") boons.push(xi);
+      if(x[13]==="Curse") deityCurses.push(xi);
+    });
+    html += accGroupHtml(L.secBoons+" ("+boons.length+")", sortByName(boons));
+    html += accGroupHtml(L.secDeityCurses+" ("+deityCurses.length+")", sortByName(deityCurses));
   } else if(cat==="spells"){
     var dom = DOMAIN_SPELL_OF[e[1]];
     if(dom){
@@ -1203,10 +1379,10 @@ function extraSections(i){
         + accDomainHtml(d, false);
     } else {
       var tr = (e[6]||"").split(",");
-      if(tr.indexOf("focus")>=0){
+      if(tr.indexOf("focus")>=0 || tr.indexOf("cantrip")>=0){
         var cls = tr.map(classIdxBySlug).filter(function(x){ return x>=0; });
         if(cls.length)
-          html += '<p class="fld"><b>'+esc(L.focusOf)+'</b> '
+          html += '<p class="fld"><b>'+esc(tr.indexOf("focus")>=0 ? L.focusOf : L.cantripOf)+'</b> '
             + cls.map(xlinkHtml).join(", ") + '</p>';
       }
     }
@@ -1237,9 +1413,22 @@ function extraSections(i){
       return fk.indexOf("class:")===0;
     }).map(function(fk){ return classIdxBySlug(fk.slice(6)); })
       .filter(function(x){ return x>=0; });
+    var trs = (e[6]||"").split(",");
+    /* ícones base, poderes de transcendência e ações de eidolon não trazem
+       o vínculo de classe na fonte: ligar pela mecânica */
+    if(trs.indexOf("ikon")>=0 || trs.indexOf("transcendence")>=0 || e[1]==="Coiling Serpents"){
+      var exIdx = classIdxBySlug("exemplar");
+      if(exIdx>=0 && classLinks.indexOf(exIdx)<0) classLinks.push(exIdx);
+    }
+    if(trs.indexOf("eidolon")>=0){
+      var suIdx = classIdxBySlug("summoner");
+      if(suIdx>=0 && classLinks.indexOf(suIdx)<0) classLinks.push(suIdx);
+    }
     if(classLinks.length)
       html = '<p class="fld"><b>'+esc(L.classOf)+'</b> '
         + classLinks.map(xlinkHtml).join(", ") + '</p>' + html;
+    html += relatedHtml(i);
+    if(e[1]==="Divine Spark and Ikons") html += ikonSectionsHtml();
   }
   return html;
 }
@@ -1261,7 +1450,7 @@ function toggleAcc(head){
   var i = parseInt(head.getAttribute("data-i"), 10);
   body.innerHTML = '<p class="note">'+t().detailLoading+'</p>';
   loadShard(i).then(function(shard){
-    body.innerHTML = sanitizeHtml(renderEntryBody(i, shard))
+    body.innerHTML = sanitizeHtml(renderEntryBody(i, shard)) + relatedHtml(i)
       + '<div class="acc-foot">'+entryFootHtml(i)+'</div>';
     enhanceDetail(body, i);
     body.setAttribute("data-loaded", "1");
