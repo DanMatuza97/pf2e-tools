@@ -129,6 +129,17 @@ a{color:var(--blue2)}
 .trait.rarity-uncommon{background:var(--rar-uncommon);border-color:var(--rar-uncommon-line);color:#fff3e0}
 .trait.rarity-rare{background:var(--rar-rare);border-color:var(--rar-rare-line);color:#eaf3ff}
 .trait.rarity-unique{background:var(--rar-unique);border-color:var(--rar-unique-line);color:#f3ecff}
+/* Traços clicáveis: clique abre a explicação; mouse parado por 1s também */
+button.trait{font-family:inherit;min-height:0;cursor:pointer;line-height:1.35;
+  transition:filter .15s,box-shadow .15s}
+button.trait:hover,button.trait:focus-visible{filter:brightness(1.3);box-shadow:0 0 0 1.5px var(--gold2)}
+button.trait.trait-arming{filter:brightness(1.55);box-shadow:0 0 0 2px var(--gold2);
+  transition:filter 1s linear,box-shadow .2s}
+.trait-more{opacity:.75}
+.trait-hint{color:var(--faint);font-size:12.5px;font-style:italic}
+.trait-variant{background:rgba(201,162,39,.12);border:1px solid var(--gold-dim);
+  border-radius:10px;padding:9px 13px;margin:0 0 10px}
+.trait-src{margin-top:12px;font-size:12.5px;color:#f5a94b}
 .card .src{display:block;margin-top:9px;font-size:12.5px;color:var(--blue2)}
 .card .sub{display:block}
 .rarity-legend{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:0 2px 12px}
@@ -227,10 +238,17 @@ footer{color:var(--faint);font-size:13px;text-align:center;padding:26px 10px 6px
   border-radius:10px;padding:8px 14px;font-weight:800;cursor:pointer;min-height:44px}
 .openfull:hover{filter:brightness(1.12)}
 .lvlhead{font-family:Alegreya,serif;font-weight:900;color:var(--gold2);margin:16px 0 2px;font-size:16px}
-.pop{position:fixed;z-index:80;width:min(450px,calc(100vw - 24px));max-height:min(74vh,660px);
+.pop{position:fixed;z-index:80;top:80px;right:16px;width:min(450px,calc(100vw - 24px));max-height:min(74vh,660px);
   display:flex;flex-direction:column;background:linear-gradient(180deg,var(--panel2),var(--panel));
-  border:1px solid var(--gold);border-radius:16px;box-shadow:0 24px 60px rgba(0,0,0,.65);padding:18px}
+  border:1px solid var(--gold);border-radius:16px;box-shadow:0 24px 60px rgba(0,0,0,.65);padding:18px;
+  transition:border-color .2s,box-shadow .2s}
 .pop[hidden]{display:none}
+/* Janela fixada (clique no traço, ou clique segurado nela por 1s): borda mais
+   forte. Enquanto o clique é segurado, a borda acende ao longo do segundo. */
+.pop.pop-pinned{border-color:var(--gold2);box-shadow:0 24px 60px rgba(0,0,0,.65),0 0 0 1.5px var(--gold2)}
+.pop.pop-arming{border-color:var(--gold2);box-shadow:0 24px 60px rgba(0,0,0,.65),0 0 0 2.5px var(--gold2);
+  transition:border-color 1s linear,box-shadow 1s linear}
+.pop-pinhint{flex:1 1 100%;color:var(--faint);font-size:12.5px;font-style:italic}
 .pop-head{display:flex;gap:8px;align-items:flex-start}
 .pop-head .pop-titles{flex:1;min-width:0}
 .pop .kicker{font-size:11.5px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:var(--gold2)}
@@ -356,11 +374,14 @@ footer{color:var(--faint);font-size:13px;text-align:center;padding:26px 10px 6px
 /* PF2e Tools Remaster — base completa gerada dos compêndios abertos do
    sistema PF2e do Foundry VTT (github.com/foundryvtt/pf2e, Apache-2.0;
    conteúdo ORC/OGL conforme a publicação de cada entrada).
-   Dados em assets/index.json + assets/detail-N.json (sob demanda). */
+   Dados em assets/index.json + assets/index-2.json + assets/detail-N.json
+   (sob demanda; detail-13..17 divididos em partes b) e descrições de
+   traços em assets/traits.json. */
 function aonUrl(name){
   return "https://2e.aonprd.com/Search.aspx?q=" + encodeURIComponent(name) + "&teleport=true";
 }
 var DB = null, ENTRIES = [], SOURCES = [], CATS = [], TRAITS_PT = {};
+var TRAIT_DEFS = null, TRAIT_COUNTS = {};
 var shardCache = {};
 var PAGE = 60;
 
@@ -385,8 +406,19 @@ pt:{tagline:"Referência rápida de regras — Pathfinder 2ª edição · feito 
  more:function(n){return "Mostrar mais ("+n.toLocaleString("pt-BR")+" restantes)"},
  metaLevel:"Nível / ranque",metaRarity:"Raridade",metaSource:"Fonte",metaType:"Tipo",metaEdition:"Edição / licença",
  detailLoading:"Carregando ficha…",
- hint:"Toque num nome sublinhado para ver a explicação num quadro flutuante, sem sair desta ficha. As seções abaixo expandem ao tocar no nome.",
+ hint:"Toque num nome sublinhado para ver a explicação num quadro flutuante, sem sair desta ficha. Os traços também são clicáveis: clique num traço — ou mantenha o mouse sobre ele por 1 segundo — para ver o que ele significa. As seções abaixo expandem ao tocar no nome.",
  openFull:"Abrir ficha completa",backLbl:"Voltar",closeLbl:"Fechar",
+ trait:"Traço",traitRarity:"Traço de raridade",
+ traitHint:"Clique num traço — ou mantenha o mouse sobre ele por 1 segundo — para ver o que ele significa, sem sair da página. A janela aberta pelo mouse fecha ao tirar o mouse dela; clique e segure nela por 1 segundo para fixá-la aberta.",
+ traitPinHint:"Janela temporária: ela fecha ao tirar o mouse. Clique e segure aqui por 1 segundo para fixá-la aberta.",
+ traitPinned:"Janela fixada — ela fica aberta até você fechar no ✕ ou clicar fora.",
+ traitAria:function(label){return "Traço "+label+": clique para ver a explicação"},
+ traitSee:function(n){return "Ver "+n.toLocaleString("pt-BR")+" entradas com este traço"},
+ traitSeeRarity:function(n){return "Ver "+n.toLocaleString("pt-BR")+" entradas desta raridade"},
+ traitLoadError:"Não consegui carregar as descrições dos traços. Verifique a conexão e recarregue a página.",
+ traitSrc:["Descrição do traço em português da comunidade (módulo de tradução do Foundry VTT), com termos oficiais ajustados.",
+  "Definição resumida desta página — este traço não tem descrição na fonte aberta.",
+  "Descrição traduzida/resumida por esta página a partir da fonte aberta."],
  secFeatures:"Características da classe por nível",secClassActions:"Ações da classe",
  secDomains:"Domínios",secFocusSpells:"Magias de foco da classe",secIkons:"Ícones (ikons)",
  secDivineSpark:"Centelha divina (divine spark)",
@@ -422,14 +454,14 @@ pt:{tagline:"Referência rápida de regras — Pathfinder 2ª edição · feito 
  aon:"Ver no Archives of Nethys ↗",
  covTitle:"O que tem na base",
  covText:function(total,date){return "São "+total.toLocaleString("pt-BR")+" entradas reais geradas em "+date+" a partir dos compêndios abertos do sistema PF2e do Foundry VTT — magias (incl. truques, foco e rituais), talentos (incl. arquétipos), itens, criaturas de todos os bestiários e aventuras, ações, condições, ancestralidades, heranças, antecedentes, classes, características, divindades e perigos. Cada entrada mostra livro de origem, raridade, traços e se é Remaster (ORC) ou legado (OGL)."},
- covNote:"Fora da base, de propósito: efeitos mecânicos internos do Foundry, macros, tabelas aleatórias, fichas de personagens prontos (icônicos/pré-gerados), capítulos de regras em formato de diário e todo o conteúdo de narrativa/lore de Golarion — aqui entram só regras, mecânicas e campos de ficha. Em português: interface, categorias, traços, fontes e campos usam os termos oficiais dos livros brasileiros quando existem (ranque, Neutralização, Contramágica, Dissipar Magia, Evitar Detecção, Procurar/Buscar, Subsistir…). Nome oficial PT-BR aparece em destaque, com o original em miniatura abaixo; nome da comunidade ou gerado por IA aparece menor, abaixo do nome original, sempre com o texto em laranja indicando a origem. Nomes próprios de divindades, NPCs e ancestralidades ficam no original, sem nome meio traduzido. Nas fichas de classe, as listas de opções próprias aparecem em seções expansíveis: centelha divina, ícones base, poderes de transcendência e talentos de ícone do Exemplar; truques psi do Psíquico, composições do Bardo, truques de bruxaria da Bruxa, truques de servo do Necromante e de vínculo do Invocador; ações de eidolon; impulsos do Cineticista (inclusive os sem elemento); e, nas fichas de divindade, bênçãos e maldições. Lacunas conhecidas: a lista de runas do Runista não veio na fonte estruturada aberta (as características e talentos da classe estão aqui, as runas em si não); algumas magias de foco de domínio legadas, substituídas no Remaster, continuam buscáveis em Magias mas fora da seção de Domínios do Clérigo, que mostra as magias atuais de cada domínio; modificações do Inventor, benefícios de implemento do Taumaturgo e variantes de campo do Alquimista estão nas características por nível, sem agrupamento próprio; fórmulas alquímicas ficam em Itens, sem seção na ficha do Alquimista.",
+ covNote:"Fora da base, de propósito: efeitos mecânicos internos do Foundry, macros, tabelas aleatórias, fichas de personagens prontos (icônicos/pré-gerados), capítulos de regras em formato de diário e todo o conteúdo de narrativa/lore de Golarion — aqui entram só regras, mecânicas e campos de ficha. Em português: interface, categorias, traços, fontes e campos usam os termos oficiais dos livros brasileiros quando existem (ranque, Neutralização, Contramágica, Dissipar Magia, Evitar Detecção, Procurar/Buscar, Subsistir…). Nome oficial PT-BR aparece em destaque, com o original em miniatura abaixo; nome da comunidade ou gerado por IA aparece menor, abaixo do nome original, sempre com o texto em laranja indicando a origem. Nomes próprios de divindades, NPCs e ancestralidades ficam no original, sem nome meio traduzido. Nas fichas de classe, as listas de opções próprias aparecem em seções expansíveis: centelha divina, ícones base, poderes de transcendência e talentos de ícone do Exemplar; truques psi do Psíquico, composições do Bardo, truques de bruxaria da Bruxa, truques de servo do Necromante e de vínculo do Invocador; ações de eidolon; impulsos do Cineticista (inclusive os sem elemento); e, nas fichas de divindade, bênçãos e maldições. Todos os traços são clicáveis em qualquer lugar da página (cartões, fichas, seções expansíveis e legenda de raridade): clique num traço, ou mantenha o mouse sobre ele por 1 segundo, e a explicação dele abre numa janela flutuante, sem navegar até uma lista de traços — descrições da fonte aberta e da tradução da comunidade, com definição resumida desta página onde a fonte não tem descrição. Lacunas conhecidas: a lista de runas do Runista não veio na fonte estruturada aberta (as características e talentos da classe estão aqui, as runas em si não); algumas magias de foco de domínio legadas, substituídas no Remaster, continuam buscáveis em Magias mas fora da seção de Domínios do Clérigo, que mostra as magias atuais de cada domínio; modificações do Inventor, benefícios de implemento do Taumaturgo e variantes de campo do Alquimista estão nas características por nível, sem agrupamento próprio; fórmulas alquímicas ficam em Itens, sem seção na ficha do Alquimista.",
  glossTitle:"Termos que você vai ver por aqui",
  glossSub:"A interface usa os termos oficiais em português brasileiro dos livros (Livro do Jogador, Livro do Mestre, Livro dos Monstros, Arquivo Oculto, Fúria dos Elementos…). Nome oficial PT-BR aparece em destaque, com o original em miniatura abaixo; nome da comunidade ou tradução gerada por IA/referência aparece menor, abaixo do nome original — e o texto em laranja em cada cartão e ficha diz qual é o caso: oficial, comunidade, IA/referência ou só inglês. O mesmo vale para o texto: o texto em laranja da ficha declara se o texto completo está em português pela comunidade, gerado por IA (com glossário dos termos oficiais: ranque, teste de resistência, jogada de ataque, dano de fogo, desprevenido…).",
  gloss:[["Ranque","O “nível” de uma magia (rank). Truques têm ranque variável e não gastam espaço."],
   ["Neutralização / Contramágica","Counteract / Counterspell: dissipar ou suprimir um efeito mágico, como em Dissipar Magia."],
   ["Evitar Detecção · Procurar · Buscar","Avoid Notice, Seek e Search: as ações de exploração de furtividade e investigação."],
   ["Subsistir","Subsist: viver da terra com Sobrevivência ou Sociedade durante o tempo livre."],
-  ["Traço","Trait: palavra-chave que liga a entrada a outras regras (fogo, concentração, morto-vivo…)."],
+  ["Traço","Trait: palavra-chave que liga a entrada a outras regras (fogo, concentração, morto-vivo…). Todos os traços da página são clicáveis — clique ou mantenha o mouse por 1 segundo sobre um traço para ver a explicação dele numa janela flutuante."],
   ["Raridade","Comum, incomum, raro ou único — o quanto a opção é acessível no mundo."],
   ["◆ ◆◆ ◆◆◆ ↩ ◇","Ações: uma, duas, três ações, reação e ação livre, como nos blocos de estatísticas."],
   ["CA / PV / CD","Classe de Armadura, Pontos de Vida e Classe de Dificuldade."],
@@ -439,11 +471,10 @@ pt:{tagline:"Referência rápida de regras — Pathfinder 2ª edição · feito 
  lic:[["Feito com auxílio de IA","Este site foi desenvolvido com auxílio de inteligência artificial (IA): o código, a interface, a organização e conversão da base de dados e as traduções marcadas como “IA” contaram com IA, sob direção e revisão humanas. Por isso, trate textos gerados ou traduzidos por IA como referência rápida, não como fonte oficial — em caso de dúvida, valem os livros e o Archives of Nethys."],
   ["ORC — material Remaster","As regras do Remaster são publicadas sob a Open RPG Creative License (ORC). Esta base usa o conteúdo de regras liberado por ela, com atribuição à Paizo Inc. Entradas Remaster são marcadas como tal."],
   ["OGL 1.0a — material legado","Conteúdo anterior ao Remaster segue a Open Game License 1.0a e aparece marcado como legado, para referência e conversão."],
-  ["Fonte dos dados","Compêndios abertos do sistema PF2e do Foundry VTT (github.com/foundryvtt/pf2e), código sob Apache 2.0, convertidos automaticamente para esta página. O Archives of Nethys é apenas referência de conferência — nada foi copiado da base ou do layout dele."],
+  ["Fonte dos dados","Compêndios abertos do sistema PF2e do Foundry VTT (github.com/foundryvtt/pf2e), código sob Apache 2.0, convertidos automaticamente para esta página, incluindo o glossário de descrições de traços do arquivo de idioma do sistema. O Archives of Nethys é apenas referência de conferência — nada foi copiado da base ou do layout dele."],
   ["Tradução PT-BR da comunidade (MIT)","Nomes e textos em português marcados como “da comunidade” vêm do módulo de tradução Brazilian Portuguese [Pathfinder 2e] para Foundry VTT (github.com/neliodv/lang-pt-BR-pf2e), de Nelio Vieira e colaboradores, sob licença MIT (Copyright (c) 2022 Manfred Becker). Só foi aproveitado o que já estava realmente traduzido; o restante é termo oficial/curado ou tradução de referência desta página."],
   ["Tradução gerada por IA","Nomes e textos marcados como “IA/referência” ou “texto PT · IA” foram traduzidos automaticamente nesta página, cruzando os termos oficiais PT-BR já existentes (condições, ações, perícias, tradições, tipos de dano) e os nomes já traduzidos citados no texto. Não é tradução oficial nem da comunidade: pode ter deslizes, e o texto em laranja em cada ficha deixa isso claro."],
-  ["Community Use Policy","Nomes, marcas e termos próprios da Paizo (Pathfinder, Archives of Nethys etc.) são usados conforme a Community Use Policy: uso gratuito, sem cobrança pelo acesso e sem sugerir endosso oficial. Este site não é publicado, endossado nem especificamente aprovado pela Paizo. Pathfinder é marca da Paizo Inc."],
-  ["Código e dados no GitHub","O código desta página e a base de dados (JSON) estão publicados em github.com/DanMatuza97/pf2e-tools, com o aviso de que o site foi feito com auxílio de IA também no README do repositório."]],
+  ["Community Use Policy","Nomes, marcas e termos próprios da Paizo (Pathfinder, Archives of Nethys etc.) são usados conforme a Community Use Policy: uso gratuito, sem cobrança pelo acesso e sem sugerir endosso oficial. Este site não é publicado, endossado nem especificamente aprovado pela Paizo. Pathfinder é marca da Paizo Inc."]],
  foot:"PF2e Tools Remaster — feito com auxílio de IA. Ferramenta de fã, gratuita e não oficial. Base gerada de fontes abertas estruturadas (Foundry PF2e), com tradução PT-BR da comunidade (MIT) onde ela existe, regras completas e sem lore de cenário."},
 en:{tagline:"Quick rules reference — Pathfinder Second Edition · built with AI assistance",prototype:"Full database",licenses:"Licenses",aiTitle:"Built with AI assistance",
  aiNote:"This site was built with the assistance of artificial intelligence (AI) — in its code, interface, database organization, and the translations marked “AI”. It is not an official Paizo product; AI-generated or AI-translated content can contain errors, so check important rules against the official books or the Archives of Nethys.",
@@ -465,8 +496,19 @@ en:{tagline:"Quick rules reference — Pathfinder Second Edition · built with A
  more:function(n){return "Show more ("+n.toLocaleString("en-US")+" remaining)"},
  metaLevel:"Level / rank",metaRarity:"Rarity",metaSource:"Source",metaType:"Type",metaEdition:"Edition / license",
  detailLoading:"Loading entry…",
- hint:"Tap an underlined name to see its explanation in a floating panel, without leaving this entry. The sections below expand when you tap a name.",
+ hint:"Tap an underlined name to see its explanation in a floating panel, without leaving this entry. Traits are clickable too: click a trait — or hold your mouse over it for 1 second — to see what it means. The sections below expand when you tap a name.",
  openFull:"Open full entry",backLbl:"Back",closeLbl:"Close",
+ trait:"Trait",traitRarity:"Rarity trait",
+ traitHint:"Click a trait — or hold your mouse over it for 1 second — to see what it means, without leaving the page. A panel opened by hovering closes when you move the mouse away; press and hold in it for 1 second to keep it open.",
+ traitPinHint:"Temporary panel: it closes when you move the mouse away. Press and hold here for 1 second to keep it open.",
+ traitPinned:"Panel pinned — it stays open until you close it with ✕ or click outside.",
+ traitAria:function(label){return label+" trait: click to see its explanation"},
+ traitSee:function(n){return "See "+n.toLocaleString("en-US")+" entries with this trait"},
+ traitSeeRarity:function(n){return "See "+n.toLocaleString("en-US")+" entries of this rarity"},
+ traitLoadError:"Could not load the trait descriptions. Check your connection and reload the page.",
+ traitSrc:["Trait description from the open Foundry PF2e source.",
+  "Short definition written for this page — this trait has no description in the open source.",
+  "Trait description from the open Foundry PF2e source."],
  secFeatures:"Class features by level",secClassActions:"Class actions",
  secDomains:"Domains",secFocusSpells:"Class focus spells",secIkons:"Ikons",
  secDivineSpark:"Divine spark",
@@ -502,14 +544,14 @@ en:{tagline:"Quick rules reference — Pathfinder Second Edition · built with A
  aon:"View on Archives of Nethys ↗",
  covTitle:"What is in the database",
  covText:function(total,date){return total.toLocaleString("en-US")+" real entries generated on "+date+" from the open Foundry PF2e system compendiums — spells (including cantrips, focus spells, and rituals), feats (including archetypes), items, creatures from every bestiary and adventure, actions, conditions, ancestries, heritages, backgrounds, classes, features, deities, and hazards. Every entry shows its source book, rarity, traits, and whether it is Remaster (ORC) or legacy (OGL)."},
- covNote:"Deliberately left out: Foundry-internal mechanical effects, macros, rollable tables, pregenerated character sheets, journal-format rules chapters, and all Golarion narrative/lore content — only rules, mechanics, and stat-block fields are included. In Portuguese: interface, categories, traits, sources, and fields use the official Brazilian book terms where they exist (ranque, Neutralização, Contramágica, Dissipar Magia, Evitar Detecção, Procurar/Buscar, Subsistir…). An official PT-BR name appears highlighted, with the original in miniature below; a community or AI-generated name appears smaller, below the original name, always with orange text stating its origin. Proper names of deities, NPCs, and ancestries stay in the original, with no half-translated names. Class entries carry their own option lists as expandable sections: the Exemplar's divine spark, base ikons, transcendence powers, and ikon feats; Psychic psi cantrips, Bard compositions, Witch hex cantrips, Necromancer thrall cantrips, and Summoner link cantrips; eidolon actions; Kineticist impulses (including those with no element); and, on deity entries, boons and curses. Known gaps: the Runesmith rune list is not in the open structured source (the class features and feats are here, the runes themselves are not); a few legacy domain focus spells replaced in the Remaster remain searchable under Spells but sit outside the Cleric Domains section, which shows each domain's current spells; Inventor modifications, Thaumaturge implement benefits, and Alchemist field variants sit in the features-by-level list without their own grouping; alchemical formulas live under Items, with no section on the Alchemist entry.",
+ covNote:"Deliberately left out: Foundry-internal mechanical effects, macros, rollable tables, pregenerated character sheets, journal-format rules chapters, and all Golarion narrative/lore content — only rules, mechanics, and stat-block fields are included. In Portuguese: interface, categories, traits, sources, and fields use the official Brazilian book terms where they exist (ranque, Neutralização, Contramágica, Dissipar Magia, Evitar Detecção, Procurar/Buscar, Subsistir…). An official PT-BR name appears highlighted, with the original in miniature below; a community or AI-generated name appears smaller, below the original name, always with orange text stating its origin. Proper names of deities, NPCs, and ancestries stay in the original, with no half-translated names. Class entries carry their own option lists as expandable sections: the Exemplar's divine spark, base ikons, transcendence powers, and ikon feats; Psychic psi cantrips, Bard compositions, Witch hex cantrips, Necromancer thrall cantrips, and Summoner link cantrips; eidolon actions; Kineticist impulses (including those with no element); and, on deity entries, boons and curses. Every trait is clickable anywhere on the page (cards, entries, expandable sections, and the rarity legend): click a trait, or hold your mouse over it for 1 second, and its explanation opens in a floating panel, without navigating to a trait list — descriptions from the open source and the community translation, with a short definition written for this page where the source has none. Known gaps: the Runesmith rune list is not in the open structured source (the class features and feats are here, the runes themselves are not); a few legacy domain focus spells replaced in the Remaster remain searchable under Spells but sit outside the Cleric Domains section, which shows each domain's current spells; Inventor modifications, Thaumaturge implement benefits, and Alchemist field variants sit in the features-by-level list without their own grouping; alchemical formulas live under Items, with no section on the Alchemist entry.",
  glossTitle:"Terms you will see here",
  glossSub:"The interface uses the official Brazilian Portuguese terms from the books. An official PT-BR name appears highlighted with the original in miniature below; a community or AI-generated name appears smaller, below the original — and the orange text on every card and entry says which case it is: official, community, AI/reference, or English only. The same goes for the text: the orange text on the entry states whether the full text is in Portuguese from the community, AI-generated (with an official-terms glossary).",
  gloss:[["Rank (ranque)","A spell's level. Cantrips have a variable rank and cost no slot."],
   ["Counteract / Counterspell","Neutralização / Contramágica: dispelling or suppressing a magical effect, as in Dispel Magic (Dissipar Magia)."],
   ["Avoid Notice · Seek · Search","Evitar Detecção, Procurar, Buscar: the stealth and investigation exploration activities."],
   ["Subsist (Subsistir)","Living off the land with Survival or Society during downtime."],
-  ["Trait (traço)","A keyword tying an entry to other rules (fire, concentrate, undead…)."],
+  ["Trait (traço)","A keyword tying an entry to other rules (fire, concentrate, undead…). Every trait on the page is clickable — click it, or hold your mouse over it for 1 second, to see its explanation in a floating panel."],
   ["Rarity (raridade)","Common, uncommon, rare, or unique — how accessible the option is in the world."],
   ["◆ ◆◆ ◆◆◆ ↩ ◇","Actions: one, two, three actions, reaction, and free action, as in stat blocks."],
   ["AC / HP / DC","Armor Class, Hit Points, and Difficulty Class (CA / PV / CD in Portuguese)."],
@@ -519,11 +561,10 @@ en:{tagline:"Quick rules reference — Pathfinder Second Edition · built with A
  lic:[["Built with AI assistance","This site was developed with the assistance of artificial intelligence (AI): its code, interface, database organization and conversion, and the translations marked “AI” all involved AI, under human direction and review. Treat AI-generated or AI-translated text as a quick reference, not an official source — when in doubt, the books and the Archives of Nethys prevail."],
   ["ORC — Remaster material","Remaster rules are published under the Open RPG Creative License (ORC). This database uses the rules content it releases, with attribution to Paizo Inc. Remaster entries are marked as such."],
   ["OGL 1.0a — legacy material","Pre-Remaster content follows the Open Game License 1.0a and is marked as legacy, for reference and conversion."],
-  ["Data source","Open compendiums of the Foundry VTT PF2e system (github.com/foundryvtt/pf2e), code under Apache 2.0, automatically converted for this page. The Archives of Nethys is a cross-check reference only — nothing was copied from its database or layout."],
+  ["Data source","Open compendiums of the Foundry VTT PF2e system (github.com/foundryvtt/pf2e), code under Apache 2.0, automatically converted for this page, including the trait-description glossary from the system language file. The Archives of Nethys is a cross-check reference only — nothing was copied from its database or layout."],
   ["Community PT-BR translation (MIT)","Portuguese names and text marked as community-sourced come from the Brazilian Portuguese [Pathfinder 2e] Foundry VTT translation module (github.com/neliodv/lang-pt-BR-pf2e), by Nelio Vieira and contributors, under the MIT License (Copyright (c) 2022 Manfred Becker). Only genuinely translated material was used; the rest is official/curated terminology or this page's reference translation."],
   ["AI-generated translation","Names and texts marked “AI/reference” or “PT text · AI” were translated automatically for this page, cross-referencing existing official PT-BR terms (conditions, actions, skills, traditions, damage types) and already-translated names cited in the text. It is neither official nor community translation: it can slip, and the orange text on each entry makes that clear."],
-  ["Community Use Policy","Paizo names, marks, and proper terms (Pathfinder, Archives of Nethys, etc.) are used under Paizo's Community Use Policy: free use, no charge for access, and no implied official endorsement. This site is not published, endorsed, or specifically approved by Paizo. Pathfinder is a trademark of Paizo Inc."],
-  ["Code and data on GitHub","This page's code and database (JSON) are published at github.com/DanMatuza97/pf2e-tools, with the built-with-AI-assistance notice also in the repository README."]],
+  ["Community Use Policy","Paizo names, marks, and proper terms (Pathfinder, Archives of Nethys, etc.) are used under Paizo's Community Use Policy: free use, no charge for access, and no implied official endorsement. This site is not published, endorsed, or specifically approved by Paizo. Pathfinder is a trademark of Paizo Inc."]],
  foot:"PF2e Tools Remaster — built with AI assistance. A free, unofficial fan tool. Database generated from structured open sources (Foundry PF2e), with community PT-BR translation (MIT) where it exists, complete rules, and no setting lore."}
 };
 
@@ -583,8 +624,16 @@ function sourceLabel(idx){
   return state.lang==="pt" && s[1] ? s[1]+" ("+s[0]+")" : s[0];
 }
 function traitLabel(tr){
+  var def = TRAIT_DEFS && TRAIT_DEFS[tr];
+  if(def) return state.lang==="pt" ? def[0] : def[1];
   if(state.lang!=="pt") return tr.replace(/-/g," ");
   return TRAITS_PT[tr] || tr.replace(/-/g," ");
+}
+function traitBtnHtml(slug, extraClass){
+  var label = traitLabel(slug);
+  return '<button type="button" class="trait trait-btn'+(extraClass?" "+extraClass:"")
+    +'" data-trait="'+esc(slug)+'" aria-haspopup="dialog" aria-label="'
+    +esc(t().traitAria(label))+'">'+esc(label)+'</button>';
 }
 
 function lvlBadge(e){
@@ -595,11 +644,11 @@ function lvlBadge(e){
   return '<span class="lvl">'+lbl+'</span>';
 }
 function traitsHtml(e, cap){
-  var out = '<span class="trait rarity-'+e[4]+'">'+t().rarity[e[4]]+'</span>';
+  var out = traitBtnHtml(e[4], "rarity-"+e[4]);
   var list = e[6] ? e[6].split(",") : [];
   var show = cap ? list.slice(0,cap) : list;
-  show.forEach(function(tr){ out += '<span class="trait">'+esc(traitLabel(tr))+'</span>'; });
-  if(cap && list.length>cap) out += '<span class="trait">+'+(list.length-cap)+'</span>';
+  show.forEach(function(tr){ out += traitBtnHtml(tr); });
+  if(cap && list.length>cap) out += '<span class="trait trait-more">+'+(list.length-cap)+'</span>';
   return '<div class="traits">'+out+'</div>';
 }
 function filtered(){
@@ -659,7 +708,8 @@ function renderList(){
     var sub = state.lang==="pt"?e[8]:e[7];
     var meta = state.lang==="pt"?e[10]:e[9];
     var alt = eAlt(e);
-    html += '<button class="card rarity-'+e[4]+(state.sel===i?" sel":"")+'" data-i="'+i+'">'
+    html += '<div class="card rarity-'+e[4]+(state.sel===i?" sel":"")+'" data-i="'+i
+      +'" role="button" tabindex="0" aria-label="'+esc(eName(e))+'">'
       +'<span class="row1"><span><h3>'+esc(eName(e))+'</h3>'
       +(alt?'<span class="alt">'+esc(alt)+'</span>':"")+'</span>'+lvlBadge(e)+'</span>'
       +'<span class="sub">'+esc(sub)+(meta?' · '+esc(meta):"")+'</span>'
@@ -671,11 +721,22 @@ function renderList(){
       +(state.lang==="pt" && e[15]===1 ? ' · <span class="ptsrc">'+t().ptBadge+'</span>' : "")
       +(state.lang==="pt" && e[15]===3 ? ' · <span class="ptsrc">'+t().ptBadgeAi+'</span>' : "")
       +(state.lang==="pt" && e[15]===2 ? ' · <span class="ptsrc">'+t().ptBadgePartial+'</span>' : "")
-      +'</span></button>';
+      +'</span></div>';
   }
   $("list").innerHTML = html;
   Array.prototype.forEach.call($("list").querySelectorAll(".card"),function(c){
-    c.addEventListener("click",function(){ selectEntry(parseInt(c.getAttribute("data-i"),10), true); });
+    c.addEventListener("click",function(ev){
+      /* clique num traço abre a explicação do traço, não a ficha */
+      if(ev.target.closest && ev.target.closest(".trait-btn")) return;
+      selectEntry(parseInt(c.getAttribute("data-i"),10), true);
+    });
+    c.addEventListener("keydown",function(ev){
+      if(ev.target!==c) return;
+      if(ev.key==="Enter" || ev.key===" "){
+        ev.preventDefault();
+        selectEntry(parseInt(c.getAttribute("data-i"),10), true);
+      }
+    });
   });
 }
 var ASSET_VERSION = "20261229-exemplar";
@@ -946,51 +1007,331 @@ function entryFootHtml(i){
     + '<a class="aonlink" href="'+aonUrl(e[1])+'" target="_blank" rel="noopener">'+esc(t().aon)+'</a>';
 }
 
-/* Quadro flutuante com a explicação, sem sair da ficha atual */
+/* Quadro flutuante com a explicação, sem sair da ficha atual.
+   A pilha guarda entradas ({k:"e",i}) e traços ({k:"t",slug}): dá para abrir
+   um traço de dentro da ficha de uma entrada, e um nome citado na descrição
+   do traço, e voltar com a seta. */
 var popStack = [], popAnchor = null;
-function closePop(){ popStack = []; popAnchor = null; $("pop").hidden = true; }
+/* popHover: a janela abriu só pelo mouse parado sobre o traço. Nesse modo ela
+   só fica aberta com o mouse nela (ou no traço): tirar o mouse fecha na hora.
+   Clicar e segurar nela por 1 segundo fixa a janela (popHover vira false);
+   abrir pelo clique no traço já nasce fixada. */
+var popHover = false, popPinTimer = null;
+var popPressInside = false, popSuppressClose = false;
+function cancelPopPin(){
+  if(popPinTimer) clearTimeout(popPinTimer);
+  popPinTimer = null;
+  $("pop").classList.remove("pop-arming");
+}
+function pinPop(){
+  popHover = false;
+  cancelPopPin();
+  if(!popStack.length) return;
+  $("pop").classList.add("pop-pinned");
+  var hint = $("popPinHint");
+  if(hint) hint.textContent = t().traitPinned;
+}
+function closePop(){
+  popStack = []; popAnchor = null; popHover = false;
+  cancelPopPin();
+  var pop = $("pop");
+  pop.hidden = true;
+  pop.classList.remove("pop-pinned");
+}
+/* Tirar o mouse da janela aberta pelo hover fecha só essa camada: se ela foi
+   aberta de dentro de outra janela, volta para a anterior em vez de fechar tudo. */
+function closeHoverPop(){
+  if(!popHover) return;
+  popHover = false;
+  cancelPopPin();
+  popStack.pop();
+  if(popStack.length) showPopTop(); else closePop();
+}
+function popTop(){ return popStack[popStack.length-1]; }
 function positionPop(){
   var pop = $("pop");
-  if(window.innerWidth<=900 || !popAnchor){ pop.style.left=""; pop.style.top=""; return; }
+  if(window.innerWidth<=900){
+    pop.style.left=""; pop.style.top=""; pop.style.right=""; return;
+  }
+  /* Âncora dentro da própria janela (traço no cabeçalho de uma entrada) some
+     ao trocar o conteúdo: mantém a janela onde ela já está, sem pular. */
+  if(!popAnchor || !document.contains(popAnchor)) return;
   var r = popAnchor.getBoundingClientRect();
   var w = pop.offsetWidth, h = pop.offsetHeight;
   var left = Math.min(Math.max(12, r.left), window.innerWidth - w - 12);
   var top = r.bottom + 8;
   if(top + h > window.innerHeight - 12) top = Math.max(12, r.top - h - 8);
+  pop.style.right = "auto";
   pop.style.left = left+"px"; pop.style.top = top+"px";
 }
-function showPop(i){
-  var e = ENTRIES[i], L = t(), pop = $("pop");
-  pop.innerHTML =
-    '<div class="pop-head">'
+function popHeadHtml(kicker, title, alt, extraHtml){
+  var L = t();
+  return '<div class="pop-head">'
     + (popStack.length>1 ? '<button type="button" class="pop-btn" id="popBack" aria-label="'+esc(L.backLbl)+'">←</button>' : "")
-    + '<div class="pop-titles"><div class="kicker">'+entryKicker(e)+'</div>'
-    + '<h3>'+esc(eName(e))+'</h3>'
-    + (eAlt(e) ? '<div class="altname">'+esc(eAlt(e))+'</div>' : "")
-    + traitsHtml(e, 0) + '</div>'
-    + '<button type="button" class="pop-btn" id="popClose" aria-label="'+esc(L.closeLbl)+'">✕</button></div>'
+    + '<div class="pop-titles"><div class="kicker">'+kicker+'</div>'
+    + '<h3>'+esc(title)+'</h3>'
+    + (alt ? '<div class="altname">'+esc(alt)+'</div>' : "")
+    + (extraHtml || "") + '</div>'
+    + '<button type="button" class="pop-btn" id="popClose" aria-label="'+esc(L.closeLbl)+'">✕</button></div>';
+}
+function showEntryPop(i){
+  var e = ENTRIES[i], L = t(), pop = $("pop");
+  pop.setAttribute("aria-label", eName(e));
+  pop.innerHTML = popHeadHtml(entryKicker(e), eName(e), eAlt(e), traitsHtml(e, 0))
     + '<div class="pop-body" id="popBody"><p class="note">'+L.detailLoading+'</p></div>'
     + '<div class="pop-foot">'+entryFootHtml(i)+'</div>';
   pop.hidden = false;
   positionPop();
   loadShard(i).then(function(shard){
-    if(popStack[popStack.length-1]!==i) return;
+    var top = popTop();
+    if(!top || top.k!=="e" || top.i!==i) return;
     var body = $("popBody"); if(!body) return;
     body.innerHTML = sanitizeHtml(renderEntryBody(i, shard)) + relatedHtml(i);
     enhanceDetail(body, i);
     positionPop();
   }).catch(function(){
-    var body = $("popBody");
-    if(body && popStack[popStack.length-1]===i)
+    var body = $("popBody"), top = popTop();
+    if(body && top && top.k==="e" && top.i===i)
       body.innerHTML = '<p class="note">'+t().loadError+'</p>';
   });
 }
-function openPop(i, anchor){
-  if(popStack.length && popStack[popStack.length-1]===i) return;
-  popStack.push(i);
-  if(anchor) popAnchor = anchor;
-  showPop(i);
+/* Valor concreto das variantes parametrizadas (mortal d8, arremesso 20…) */
+function traitVariantNote(slug){
+  var pt = state.lang==="pt", m;
+  function feet(n){ return pt ? n+" pés" : n+" feet"; }
+  if((m = slug.match(/^(?:deadly|fatal|fatal-aim)-(d\d+)$/)))
+    return pt ? "Aqui, o dado listado é "+m[1]+"." : "Here, the listed die is "+m[1]+".";
+  if((m = slug.match(/^two-hand-(d\d+)$/)))
+    return pt ? "Empunhando com as duas mãos, o dado de dano da arma vira "+m[1]+"."
+              : "Wielded in two hands, the weapon's damage die becomes "+m[1]+".";
+  if((m = slug.match(/^jousting-(d\d+)$/)))
+    return pt ? "Montado e empunhando com uma mão, o dado de dano da arma vira "+m[1]+"."
+              : "Mounted and wielded in one hand, the weapon's damage die becomes "+m[1]+".";
+  if((m = slug.match(/^thrown-(\d+)$/)))
+    return pt ? "Incremento de alcance do arremesso: "+feet(m[1])+"."
+              : "Range increment for the throw: "+feet(m[1])+".";
+  if((m = slug.match(/^shield-throw-(\d+)$/)))
+    return pt ? "Incremento de alcance do arremesso do escudo: "+feet(m[1])+"."
+              : "Range increment for throwing the shield: "+feet(m[1])+".";
+  if((m = slug.match(/^volley-(\d+)$/)))
+    return pt ? "A penalidade de –2 vale para alvos a até "+feet(m[1])+"."
+              : "The –2 penalty applies to targets within "+feet(m[1])+".";
+  if((m = slug.match(/^scatter-(\d+)$/)))
+    return pt ? "Raio da dispersão: "+feet(m[1])+"."
+              : "Scatter radius: "+feet(m[1])+".";
+  if((m = slug.match(/^capacity-(\d+)$/)))
+    return pt ? "Capacidade aqui: "+m[1]+" canos ou câmaras."
+              : "Capacity here: "+m[1]+" barrels or chambers.";
+  if((m = slug.match(/^hefty-(\d+)$/)))
+    return pt ? "Levantar este escudo leva 2 ações, a menos que sua Força seja "+m[1]+" ou maior."
+              : "Raising this shield takes 2 actions unless your Strength is "+m[1]+" or higher.";
+  if((m = slug.match(/^additive(\d)$/)))
+    return pt ? "O número é o nível do aditivo: ele só pode ser aplicado a um item alquímico pelo menos "
+                +m[1]+" nível(is) abaixo do seu nível de alquimia avançada, conforme o texto da habilidade."
+              : "The number is the additive's level: it can be applied only to an alchemical item at least "
+                +m[1]+" level(s) below your advanced alchemy level, as described in the ability's text.";
+  var versatile = {"versatile-b":["concussão","bludgeoning"],"versatile-p":["perfuração","piercing"],
+    "versatile-s":["corte","slashing"],"versatile-spirit":["espírito","spirit"],
+    "versatile-vitality":["vitalidade","vitality"]}[slug];
+  if(versatile)
+    return pt ? "Tipo de dano alternativo aqui: "+versatile[0]+"."
+              : "Alternate damage type here: "+versatile[1]+".";
+  var attached = {"attached-to-shield":["um escudo","a shield"],
+    "attached-to-crossbow-or-firearm":["uma besta ou arma de fogo","a crossbow or firearm"]}[slug];
+  if(attached)
+    return pt ? "Aqui, a arma se acopla a "+attached[0]+"."
+              : "Here, the weapon attaches to "+attached[1]+".";
+  var entrench = {"entrench-melee":["ataques corpo a corpo","melee attacks"],
+    "entrench-ranged":["ataques à distância","ranged attacks"]}[slug];
+  if(entrench)
+    return pt ? "Aqui, o bônus de CA vale contra "+entrench[0]+"."
+              : "Here, the AC bonus applies against "+entrench[1]+".";
+  var deflecting = {"deflecting-bludgeoning":["ataques de concussão","bludgeoning attacks"],
+    "deflecting-slashing":["ataques de corte","slashing attacks"],
+    "deflecting-physical-ranged":["ataques físicos à distância","physical ranged attacks"]}[slug];
+  if(deflecting)
+    return pt ? "Aqui, a Dureza do escudo aumenta contra "+deflecting[0]+"."
+              : "Here, the shield's Hardness increases against "+deflecting[1]+".";
+  if(slug==="integrated-1d6-s")
+    return pt ? "A arma integrada ao escudo causa 1d6 de dano de corte."
+              : "The shield's integrated weapon deals 1d6 slashing damage.";
+  if(slug==="integrated-1d6-s-versatile-p")
+    return pt ? "A arma integrada ao escudo causa 1d6 de dano de corte e pode causar dano de perfuração em vez disso."
+              : "The shield's integrated weapon deals 1d6 slashing damage and can deal piercing damage instead.";
+  return "";
 }
+var RARITY_SLUGS = {common:1, uncommon:1, rare:1, unique:1};
+function showTraitPop(slug){
+  var L = t(), pop = $("pop");
+  var def = TRAIT_DEFS && TRAIT_DEFS[slug];
+  var label = traitLabel(slug);
+  var title = label.charAt(0).toUpperCase() + label.slice(1);
+  var alt = def ? (state.lang==="pt" ? def[1] : def[0]) : "";
+  if(alt.toLowerCase()===label.toLowerCase()) alt = "";
+  pop.setAttribute("aria-label", L.traitAria(label));
+  var bodyHtml, footBtn = "";
+  if(!def){
+    bodyHtml = '<p class="note">'+esc(L.traitLoadError)+'</p>';
+  } else {
+    var text = state.lang==="pt" ? def[2] : def[3];
+    var variant = traitVariantNote(slug);
+    bodyHtml = (variant ? '<p class="trait-variant">'+esc(variant)+'</p>' : "")
+      + (text.indexOf("<")>=0 ? sanitizeHtml(text) : '<p>'+esc(text)+'</p>')
+      + '<p class="trait-src">'+esc(L.traitSrc[def[4]||0])+'</p>';
+    var n = TRAIT_COUNTS[slug] || 0;
+    if(n) footBtn = '<button type="button" class="openfull" '
+      +'data-trait-filter="'+esc(slug)+'">'
+      +esc(RARITY_SLUGS[slug] ? L.traitSeeRarity(n) : L.traitSee(n))+'</button>';
+  }
+  /* Aberta pelo mouse parado: avisa que ela fecha ao tirar o mouse e como fixar */
+  var pinHint = popHover
+    ? '<div class="pop-pinhint" id="popPinHint">'+esc(L.traitPinHint)+'</div>' : "";
+  var footHtml = (pinHint || footBtn)
+    ? '<div class="pop-foot">'+pinHint+footBtn+'</div>' : "";
+  pop.innerHTML = popHeadHtml(esc(RARITY_SLUGS[slug] ? L.traitRarity : L.trait), title, alt, "")
+    + '<div class="pop-body" id="popBody">'+bodyHtml+'</div>' + footHtml;
+  pop.hidden = false;
+  var body = $("popBody");
+  if(body && def) linkify(body, -1);
+  positionPop();
+}
+function showPopTop(){
+  var top = popTop();
+  if(!top){ closePop(); return; }
+  if(top.anchor) popAnchor = top.anchor;
+  $("pop").classList.toggle("pop-pinned", !popHover);
+  if(top.k==="t") showTraitPop(top.slug); else showEntryPop(top.i);
+}
+function openPop(i, anchor){
+  var top = popTop();
+  if(top && top.k==="e" && top.i===i){ pinPop(); return; }
+  popStack.push({k:"e", i:i, anchor:anchor});
+  popHover = false;
+  cancelPopPin();
+  if(anchor) popAnchor = anchor;
+  showPopTop();
+}
+function openTraitPop(slug, anchor, viaHover){
+  var top = popTop();
+  if(top && top.k==="t" && top.slug===slug){
+    /* clicar no traço cuja janela o mouse já abriu fixa a janela */
+    if(!viaHover) pinPop();
+    return;
+  }
+  /* passar o mouse por outro traço troca a explicação, sem empilhar voltas */
+  if(viaHover && top && top.k==="t") popStack[popStack.length-1] = {k:"t", slug:slug, anchor:anchor};
+  else popStack.push({k:"t", slug:slug, anchor:anchor});
+  popHover = !!viaHover;
+  cancelPopPin();
+  if(anchor) popAnchor = anchor;
+  showPopTop();
+}
+/* Mouse parado sobre um traço por 1 segundo abre a explicação dele */
+var hoverTimer = null, hoverBtn = null, pointerPos = null, scrollCheck = null;
+function cancelTraitHover(){
+  if(hoverTimer) clearTimeout(hoverTimer);
+  hoverTimer = null;
+  if(hoverBtn) hoverBtn.classList.remove("trait-arming");
+  hoverBtn = null;
+}
+function armTraitHover(btn){
+  cancelTraitHover();
+  hoverBtn = btn;
+  btn.classList.add("trait-arming");
+  hoverTimer = setTimeout(function(){
+    var b = hoverBtn;
+    cancelTraitHover();
+    if(b && document.contains(b)) openTraitPop(b.getAttribute("data-trait"), b, true);
+  }, 1000);
+}
+function finePointer(){
+  return window.matchMedia && window.matchMedia("(hover: hover) and (pointer: fine)").matches;
+}
+/* Onde o mouse pode estar sem a janela do hover fechar: nela, no traço que a
+   abriu, ou na faixa entre os dois (o vão de 8px), para dar tempo de levar o
+   mouse do traço até a janela. Fora disso, fecha imediatamente. */
+function pointerInPopZone(x, y){
+  var pop = $("pop");
+  if(pop.hidden) return false;
+  var r = pop.getBoundingClientRect();
+  if(x>=r.left && x<=r.right && y>=r.top && y<=r.bottom) return true;
+  var a = popAnchor;
+  if(a && document.contains(a)){
+    var ar = a.getBoundingClientRect();
+    if(x>=ar.left && x<=ar.right && y>=ar.top && y<=ar.bottom) return true;
+    var x0 = Math.min(ar.left, r.left), x1 = Math.max(ar.right, r.right);
+    if(x>=x0 && x<=x1){
+      if(r.top>=ar.bottom && r.top-ar.bottom<=24 && y>=ar.bottom && y<=r.top) return true;
+      if(ar.top>=r.bottom && ar.top-r.bottom<=24 && y>=r.bottom && y<=ar.top) return true;
+    }
+  }
+  return false;
+}
+function checkHoverPopExit(x, y){
+  if(popHover && !pointerInPopZone(x, y)) closeHoverPop();
+}
+document.addEventListener("pointermove", function(ev){
+  pointerPos = {x:ev.clientX, y:ev.clientY};
+  checkHoverPopExit(ev.clientX, ev.clientY);
+}, true);
+document.addEventListener("pointerover", function(ev){
+  pointerPos = {x:ev.clientX, y:ev.clientY};
+  if(!finePointer()) return;
+  var btn = ev.target.closest ? ev.target.closest(".trait-btn") : null;
+  if(!btn || btn===hoverBtn) return;
+  armTraitHover(btn);
+});
+document.addEventListener("pointerout", function(ev){
+  if(hoverBtn && !(ev.relatedTarget && hoverBtn.contains(ev.relatedTarget)))
+    cancelTraitHover();
+  /* mouse saiu da janela do navegador, ou saiu da janela flutuante */
+  if(popHover && !ev.relatedTarget) closeHoverPop();
+  else checkHoverPopExit(ev.clientX, ev.clientY);
+});
+document.addEventListener("pointerleave", function(){
+  if(popHover) closeHoverPop();
+});
+/* Clicar e segurar dentro da janela do hover por mais de 1 segundo fixa ela
+   aberta. Soltar antes, ou tirar o mouse dela, cancela. Botões e links de
+   dentro dela não fixam: segurar o ✕ ou um nome clicável é para usá-los. */
+document.addEventListener("pointerdown", function(ev){
+  popPressInside = !!(ev.target.closest && ev.target.closest("#pop"));
+  if(!popHover || !popPressInside || ev.button!==0 || ev.pointerType==="touch") return;
+  if(ev.target.closest("button,a")) return;
+  cancelPopPin();
+  $("pop").classList.add("pop-arming");
+  popPinTimer = setTimeout(function(){
+    popPinTimer = null;
+    pinPop();
+  }, 1000);
+});
+document.addEventListener("pointerup", function(){
+  cancelPopPin();
+  /* apertou dentro da janela e soltou fora (selecionando texto, por exemplo):
+     o clique que vem em seguida não é um clique fora para fechar */
+  if(popPressInside){ popSuppressClose = true; popPressInside = false; }
+});
+document.addEventListener("pointercancel", function(){
+  cancelPopPin();
+  popPressInside = false;
+});
+/* Rolagem com o mouse parado: se um traço parar embaixo do cursor, o tempo
+   de 1 segundo recomeça para ele; se o traço sair de baixo do cursor, cancela. */
+window.addEventListener("scroll", function(){
+  /* rolou e o traço/janela saiu de baixo do mouse parado: a janela do hover fecha */
+  if(popHover && pointerPos) checkHoverPopExit(pointerPos.x, pointerPos.y);
+  if(!hoverBtn && !pointerPos) return;
+  if(scrollCheck) clearTimeout(scrollCheck);
+  scrollCheck = setTimeout(function(){
+    scrollCheck = null;
+    if(!finePointer() || !pointerPos) return;
+    var el = document.elementFromPoint(pointerPos.x, pointerPos.y);
+    var btn = el && el.closest ? el.closest(".trait-btn") : null;
+    if(btn && btn!==hoverBtn) armTraitHover(btn);
+    else if(btn && btn===hoverBtn) armTraitHover(btn);
+    else cancelTraitHover();
+  }, 150);
+}, true);
 function goToEntry(i){
   closePop();
   state.cat = eCat(ENTRIES[i]); state.dyn = {}; state.shown = PAGE;
@@ -1450,7 +1791,8 @@ function toggleAcc(head){
   var i = parseInt(head.getAttribute("data-i"), 10);
   body.innerHTML = '<p class="note">'+t().detailLoading+'</p>';
   loadShard(i).then(function(shard){
-    body.innerHTML = sanitizeHtml(renderEntryBody(i, shard)) + relatedHtml(i)
+    body.innerHTML = traitsHtml(ENTRIES[i], 0)
+      + sanitizeHtml(renderEntryBody(i, shard)) + relatedHtml(i)
       + '<div class="acc-foot">'+entryFootHtml(i)+'</div>';
     enhanceDetail(body, i);
     body.setAttribute("data-loaded", "1");
@@ -1458,7 +1800,27 @@ function toggleAcc(head){
     body.innerHTML = '<p class="note">'+t().loadError+'</p>';
   });
 }
+function filterByTrait(slug){
+  closePop(); closeSheet();
+  state.cat = "all"; state.dyn = {}; state.shown = PAGE;
+  state.q = ""; $("q").value = "";
+  state.source = "all"; state.type = "all";
+  if(RARITY_SLUGS[slug]){ state.rarity = slug; state.trait = "all"; }
+  else { state.trait = slug; state.rarity = "all"; }
+  buildChrome(); renderList();
+  $("resultLine").scrollIntoView({behavior:"smooth", block:"start"});
+}
 document.addEventListener("click", function(ev){
+  var suppressClose = popSuppressClose;
+  popSuppressClose = false;
+  var tb = ev.target.closest ? ev.target.closest(".trait-btn") : null;
+  if(tb){
+    cancelTraitHover();
+    openTraitPop(tb.getAttribute("data-trait"), tb, false);
+    return;
+  }
+  var tf = ev.target.closest ? ev.target.closest("[data-trait-filter]") : null;
+  if(tf){ filterByTrait(tf.getAttribute("data-trait-filter")); return; }
   var xl = ev.target.closest ? ev.target.closest(".xlink") : null;
   if(xl){ openPop(parseInt(xl.getAttribute("data-i"), 10), xl); return; }
   var head = ev.target.closest ? ev.target.closest(".acc-head") : null;
@@ -1466,12 +1828,14 @@ document.addEventListener("click", function(ev){
   if(ev.target.id==="popClose"){ closePop(); return; }
   if(ev.target.id==="popBack"){
     popStack.pop();
-    if(popStack.length) showPop(popStack[popStack.length-1]); else closePop();
+    popHover = false;
+    cancelPopPin();
+    if(popStack.length) showPopTop(); else closePop();
     return;
   }
   var of = ev.target.closest ? ev.target.closest("[data-open]") : null;
   if(of){ goToEntry(parseInt(of.getAttribute("data-open"), 10)); return; }
-  if(popStack.length && !(ev.target.closest && ev.target.closest("#pop"))) closePop();
+  if(popStack.length && !suppressClose && !(ev.target.closest && ev.target.closest("#pop"))) closePop();
 });
 
 function selectEntry(i, openSheet){
@@ -1548,7 +1912,8 @@ function buildChrome(){
 
   $("rarityLegend").innerHTML = '<span class="legend-label">'+esc(L.fRarity)+':</span>'
     + ["common","uncommon","rare","unique"].map(function(r){
-        return '<span class="trait rarity-'+r+'">'+esc(L.rarity[r])+'</span>';}).join("")
+        return traitBtnHtml(r, "rarity-"+r);}).join("")
+    + '<span class="trait-hint">'+esc(L.traitHint)+'</span>'
     + (state.lang==="pt"
       ? '<span class="legend-label" style="margin-left:10px">Nome PT:</span>'
         + '<span class="ptsrc">oficial · comunidade · IA/referência · só inglês</span>'
@@ -1777,8 +2142,14 @@ $("scrim").addEventListener("click", closeSheet);
 
 buildChrome();
 renderList();
-Promise.all([fetchGz("assets/index.json"), fetchGz("assets/index-2.json")]).then(function(parts){
-  var db = parts[0]; db.entries = db.entries.concat(parts[1].entries);
+/* Definições dos traços (assets/traits.json): descrição PT/EN de cada
+   traço, para a janela flutuante ao clicar ou segurar o mouse sobre ele.
+   Se falhar, a base carrega igual e a janela avisa o erro. */
+var traitsPromise = fetchGz("assets/traits.json").then(function(d){
+  TRAIT_DEFS = d.traits || {};
+}).catch(function(){ TRAIT_DEFS = null; });
+Promise.all([fetchGz("assets/index.json"), fetchGz("assets/index-2.json"), traitsPromise]).then(function(res){
+  var db = res[0]; db.entries = db.entries.concat(res[1].entries);
   DB = db; ENTRIES = db.entries; SOURCES = db.sources; CATS = db.cats; TRAITS_PT = db.traitsPt || {};
   window._slugNames = {};
   var classSlugs = {};
@@ -1816,6 +2187,10 @@ Promise.all([fetchGz("assets/index.json"), fetchGz("assets/index-2.json")]).then
       var slug = e[1].toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"");
       window._slugNames[slug] = [e[1], e[2]];
     }
+    TRAIT_COUNTS[e[4]] = (TRAIT_COUNTS[e[4]]||0)+1;
+    (e[6]?e[6].split(","):[]).forEach(function(tr){
+      TRAIT_COUNTS[tr] = (TRAIT_COUNTS[tr]||0)+1;
+    });
     var traitPt = (e[6]?e[6].split(","):[]).map(function(tr){return TRAITS_PT[tr]||""}).join(" ");
     e._hay = norm([e[1],e[2],e[6].replace(/-/g," "),traitPt,e[7],e[8],e[13],
                    (SOURCES[e[5]]||[]).join(" ")].join(" "));
