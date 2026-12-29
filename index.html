@@ -664,9 +664,19 @@ function fetchGz(url){
     return new TextDecoder("utf-8").decode(buf);
   }).then(function(text){ return JSON.parse(text); });
 }
+var SPLIT_SHARDS = {13:1,14:1,15:1,16:1,17:1};
 function loadShard(i){
   var shard = Math.floor(i/DB.shardSize);
-  if(!shardCache[shard]) shardCache[shard] = fetchGz("assets/detail-"+shard+".json");
+  if(!shardCache[shard]){
+    if(SPLIT_SHARDS[shard]){
+      shardCache[shard] = Promise.all([
+        fetchGz("assets/detail-"+shard+".json"),
+        fetchGz("assets/detail-"+shard+"b.json")
+      ]).then(function(parts){ return Object.assign({}, parts[0], parts[1]); });
+    } else {
+      shardCache[shard] = fetchGz("assets/detail-"+shard+".json");
+    }
+  }
   return shardCache[shard];
 }
 
@@ -1577,7 +1587,8 @@ $("scrim").addEventListener("click", closeSheet);
 
 buildChrome();
 renderList();
-fetchGz("assets/index.json").then(function(db){
+Promise.all([fetchGz("assets/index.json"), fetchGz("assets/index-2.json")]).then(function(parts){
+  var db = parts[0]; db.entries = db.entries.concat(parts[1].entries);
   DB = db; ENTRIES = db.entries; SOURCES = db.sources; CATS = db.cats; TRAITS_PT = db.traitsPt || {};
   window._slugNames = {};
   var classSlugs = {};
